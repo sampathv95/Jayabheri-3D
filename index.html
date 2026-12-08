@@ -82,6 +82,7 @@ kbd,.mk{font:500 11px/1 Jost,system-ui,sans-serif;color:var(--ink);background:rg
 <div id="ctl" class="card">
  <div class="seg" id="mode"><button data-v="walk" class="on">Walk</button><button data-v="over">Overview</button></div>
  <div class="seg" id="tod"><button data-v="day" class="on">Day</button><button data-v="night">Night</button></div>
+ <div class="seg" id="lt" role="group" aria-label="Ceiling lights"><button data-v="spot" title="Round spot lights only (cool white)">Spot</button><button data-v="strip" title="Linear strip lights only (warm white)">Strip</button><button data-v="both" class="on" title="Spot and strip lights">Both</button></div>
  <div class="seg" id="q"><button data-v="hi">Photoreal</button><button data-v="lo" class="on">Fast</button></div>
 </div>
 <div id="map" class="card"><canvas id="mm" width="400" height="414" aria-label="Floor plan minimap"></canvas></div>
@@ -294,8 +295,8 @@ function makeMats(T){
   blindA:std({map:T.blindA,roughness:1,emissive:0xffffff,emissiveMap:T.blindA,emissiveIntensity:.14,side:THREE.DoubleSide}),
   blindB:std({map:T.blindB,roughness:1,emissive:0xffffff,emissiveMap:T.blindB,emissiveIntensity:.12,side:THREE.DoubleSide}),
   led:std({color:0x000000,emissive:0xffd6a3,emissiveIntensity:4}),
-  ledW:std({color:0x000000,emissive:0xfff3e4,emissiveIntensity:3.2}),
-  dl:std({color:0x000000,emissive:0xfff0dc,emissiveIntensity:2.5}),
+  ledW:std({color:0x000000,emissive:0xffd29a,emissiveIntensity:3.2}),
+  dl:std({color:0x000000,emissive:0xeef4ff,emissiveIntensity:2.5}),
   shade:std({color:0xf3e6d0,roughness:1,emissive:0xffcf96,emissiveIntensity:.9}),
   acr:std({color:0xfff2de,roughness:.6,emissive:0xffd9a8,emissiveIntensity:1.1}),
   gold:std({color:0xd1a24a,roughness:.25,metalness:1}),
@@ -383,10 +384,10 @@ function buildShell(){
 }
 
 /* ---------- cove ceilings, downlights and lights ---------- */
-const lights=[];
+const lights=[],SPOT_C=0xeef4ff,STRIP_C=0xffd29a;let lightMode='both';
 function coveRoom(r,w=mpx(.33)){B(r[0],r[1],r[2],r[1]+w,H-.14,H,M.ceil,{ceil:1});B(r[0],r[3]-w,r[2],r[3],H-.14,H,M.ceil,{ceil:1});B(r[0],r[1]+w,r[0]+w,r[3]-w,H-.14,H,M.ceil,{ceil:1});B(r[2]-w,r[1]+w,r[2],r[3]-w,H-.14,H,M.ceil,{ceil:1});}
 function downlights(r,nx,nz,inset,y){for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=X(r[0])+inset+(X(r[2])-X(r[0])-2*inset)*(nx===1?.5:i/(nx-1)),z=Z(r[1])+inset+(Z(r[3])-Z(r[1])-2*inset)*(nz===1?.5:j/(nz-1));cyl(x,y-.004,z,.066,.066,.008,M.upvc,{ceil:1,ns:1},20);cyl(x,y-.01,z,.048,.048,.006,M.dl,{ceil:1,ns:1},20);}}
-function pl(pxx,pyy,I,dist,shadow,y=H-.4){if(shadow){const l=new THREE.SpotLight(0xfff1e3,I*2.2,dist,1.32,.85,2);l.position.set(X(pxx),H-.2,Z(pyy));l.target.position.set(X(pxx),0,Z(pyy));l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.0006;l.shadow.normalBias=.03;l.shadow.camera.near=.1;l.shadow.camera.far=8;l.userData.base=I*2.2;scene.add(l,l.target);lights.push(l);const f=new THREE.PointLight(0xfff1e3,I*.35,4.2,2);f.position.set(X(pxx),1.2,Z(pyy));f.userData.base=I*.35;f.userData.rasterOnly=true;scene.add(f);lights.push(f);return l;}const l=new THREE.PointLight(0xfff1e3,I,dist,2);l.position.set(X(pxx),y,Z(pyy));if(shadow){l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.bias=-.004;l.shadow.normalBias=.03;l.shadow.camera.near=.1;l.shadow.camera.far=10;}l.userData.base=I;scene.add(l);lights.push(l);return l;}
+function pl(pxx,pyy,I,dist,shadow,y=H-.4){if(shadow){const l=new THREE.SpotLight(SPOT_C,I*2.2,dist,1.32,.85,2);l.position.set(X(pxx),H-.2,Z(pyy));l.target.position.set(X(pxx),0,Z(pyy));l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.0006;l.shadow.normalBias=.03;l.shadow.camera.near=.1;l.shadow.camera.far=8;l.userData.base=I*2.2;l.userData.grp='spot';scene.add(l,l.target);lights.push(l);const f=new THREE.PointLight(SPOT_C,I*.35,4.2,2);f.position.set(X(pxx),1.2,Z(pyy));f.userData.base=I*.35;f.userData.grp='spot';f.userData.rasterOnly=true;scene.add(f);lights.push(f);return l;}const l=new THREE.PointLight(SPOT_C,I,dist,2);l.position.set(X(pxx),y,Z(pyy));if(shadow){l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.bias=-.004;l.shadow.normalBias=.03;l.shadow.camera.near=.1;l.shadow.camera.far=10;}l.userData.base=I;l.userData.grp='spot';scene.add(l);lights.push(l);return l;}
 function spot(pxx,pyy,tx,ty,ty2,I){const l=new THREE.SpotLight(0xfff1e3,I,7,.62,.9,2);l.position.set(X(pxx),H-.16,Z(pyy));l.target.position.set(X(tx),ty2,Z(ty));scene.add(l,l.target);l.userData.base=I;lights.push(l);}
 /* reflected ceiling plan (client's top-view lighting render), traced to plan px */
 const RCP_DL=[[302.2,1574.5],[302.1,1421.4],[302.0,1268.2],[484.3,1268.3],[678.3,1574.5],[678.4,1421.2],[678.3,1268.3],[232.4,667.8],[232.8,390.9],[411.4,667.8],[411.7,390.7],[582.0,667.8],[582.1,391.0],[447.6,1103.6],[447.6,811.3],[728.2,1103.4],[728.3,811.4],[938.5,1103.5],[938.5,811.4],[1148.2,1103.5],[1147.9,811.4],[1367.1,1103.6],[1367.1,811.4],[888.0,1247.2],[1148.2,1409.5],[1148.1,1247.2],[1367.2,1409.5],[1367.0,1247.2],[1109.5,591.6],[1109.4,320.6],[1413.6,591.7],[1413.5,320.8]];
@@ -399,12 +400,14 @@ function fan(px,py){const x=X(px),z=Z(py);cyl(x,H-.01,z,.055,.055,.02,M.fan,{cei
 function chandelier(px,py){const x=X(px),z=Z(py);cyl(x,H-.01,z,.07,.07,.02,M.bmet,{ceil:1},20);cyl(x,H-.15,z,.006,.006,.28,M.bmet,{ceil:1,ns:1},6);cyl(x,H-.33,z,.03,.03,.1,M.bmet,{ceil:1},12);
  const pts=[[0,-.1,0]];for(let k=0;k<5;k++){const a=k*1.2566;pts.push([Math.cos(a)*.15,-.02,Math.sin(a)*.15]);}for(let k=0;k<8;k++){const a=k*.785+.3;pts.push([Math.cos(a)*.27,-.12,Math.sin(a)*.27]);}for(let k=0;k<4;k++){const a=k*1.5708+.8;pts.push([Math.cos(a)*.13,-.22,Math.sin(a)*.13]);}
  for(const [dx,dy,dz] of pts){const g=new THREE.SphereGeometry(.085,22,16);g.translate(x+dx,H-.34+dy,z+dz);put(g,M.globe,{ceil:1,ns:1});}
- const l=new THREE.PointLight(0xfff1e3,7,8,2);l.position.set(x,H-.75,z);l.userData.base=7;l.userData.rasterOnly=true;scene.add(l);lights.push(l);}
+ const l=new THREE.PointLight(0xfff1e3,7,8,2);l.position.set(x,H-.75,z);l.userData.base=7;l.userData.grp='spot';l.userData.rasterOnly=true;scene.add(l);lights.push(l);}
 function buildLighting(){
  /* E-703 top view: bubble chandelier beside the pooja, a fan in every room */
  chandelier(982,948);for(const [a,b] of [[662,956],[1226,956],[371,479],[466,1478],[1251,428],[1264,1320]])fan(a,b);
  coveRoom([322,718,1510,1190]);
  for(const [a,b] of RCP_DL)dlAt(a,b);for(const [a,b] of RCP_PIN)dlAt(a,b,.014);for(const l of RCP_LED)ledLine(...l);
+ {const acc=new Map();for(const [a,b,c,d] of RCP_LED){const cx=(a+c)/2,cy=(b+d)/2,len=Math.hypot(c-a,d-b)*S,k=ROOMS.findIndex(q=>cx>=q[2][0]-30&&cx<=q[2][2]+30&&cy>=q[2][1]-30&&cy<=q[2][3]+30);const e=acc.get(k)||{x:0,y:0,L:0};e.x+=cx*len;e.y+=cy*len;e.L+=len;acc.set(k,e);}
+  for(const e of acc.values()){const I=4+1.7*e.L,l=new THREE.PointLight(STRIP_C,I,9,2);l.position.set(X(e.x/e.L),H-.35,Z(e.y/e.L));l.userData.base=I;l.userData.grp='strip';scene.add(l);lights.push(l);}}
 downlights([635,218,832,630],1,2,.6,H);downlights([858,218,1060,537],1,2,.55,H);downlights([755,1370,990,1703],1,2,.6,H);
  downlights([1000,1560,1510,1703],2,1,.9,H);downlights([50,718,297,1190],1,3,.6,H);downlights([858,547,1070,693],1,1,0,H-.0);
  pl(388,455,12,8,1);pl(1290,455,12,8,1);pl(450,1430,14,9,1);pl(600,955,15,10,1);pl(1250,955,14,10,1);pl(1250,1380,13,8,1);
@@ -606,7 +609,7 @@ function renderAux(r,w,h){if(!glassMeshes){glassMeshes=[];scene.traverse(o=>{if(
  lights.forEach((l,i)=>l.intensity=keep[i]);sun.intensity=sI;hemi.intensity=hI;hemi.color.copy(hc);hemi.groundColor.copy(hg);scene.environmentIntensity=ei;
  scene.overrideMaterial=ndMat;r.setRenderTarget(auxND);r.setClearColor(0x000000,0);r.clear();r.render(scene,camera);scene.overrideMaterial=null;scene.background=bg;ring.visible=rv;
  glassMeshes.forEach((o,i)=>o.visible=gv[i]);r.setRenderTarget(null);r.setClearColor(0x000000,1);}
-function ptLights(){const ro=lights.filter(l=>l.userData.rasterOnly);ro.forEach(l=>l.visible=false);pt.updateLights();ro.forEach(l=>l.visible=true);}
+function ptLights(){const ro=lights.filter(l=>l.userData.rasterOnly),vv=ro.map(l=>l.visible);ro.forEach(l=>l.visible=false);pt.updateLights();ro.forEach((l,i)=>l.visible=vv[i]);}
 function ptSync(all){const env=scene.environment,ei=scene.environmentIntensity;scene.environment=sky;scene.environmentIntensity=1;if(all){pt.updateMaterials();ptLights();}auxDirty=true;pt.updateEnvironment();scene.environment=env;scene.environmentIntensity=ei;}
 async function initPT(){try{ptEl.style.display='block';ptEl.innerHTML='Preparing <b>photoreal</b> lighting…';
  const {WebGLPathTracer}=await import('three-gpu-pathtracer');pt=new WebGLPathTracer(renderer);
@@ -636,6 +639,8 @@ function captureEnv(){const crt=new THREE.WebGLCubeRenderTarget(256,{type:THREE.
 function setTime(n){night=n;M.bld.color.set(n?0x2a2a2e:0xcfc8bb);M.ground.color.set(n?0x1a1a1c:0x7c7a6e);M.bldWin.emissive.set(n?0xffc98a:0x000000);M.bldWin.emissiveIntensity=n?.5:0;M.ext.color.set(n?0x6d6a64:0xd9d3c8);scene.background=skyHDR(n);sky=scene.background;scene.backgroundIntensity=1;sun.intensity=n?0:3.4;sun.castShadow=!n;hemi.intensity=n?.03:.28;scene.environmentIntensity=n?.4:.55;renderer.toneMappingExposure=n?.85:.74;
  for(const l of lights)l.intensity=l.userData.base*(n?1.1:.75);scene.fog.color.set(n?0x161924:0xdfe6ea);captureEnv();if(ptReady)ptSync(true);}
 
+function setLights(v){lightMode=v;const sp=v!=='strip',st=v!=='spot';for(const l of lights){if(l.userData.grp==='spot')l.visible=sp;else if(l.userData.grp==='strip')l.visible=st;}
+ M.dl.emissiveIntensity=sp?2.5:0;M.globe.emissiveIntensity=sp?.9:0;M.ledW.emissiveIntensity=st?3.2:0;renderer.shadowMap.needsUpdate=true;if(typeof captureEnv==='function')captureEnv();if(ptReady)ptSync(true);}
 /* ---------- movement ---------- */
 const keys={};let joy={x:0,y:0},tween=null;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
@@ -711,7 +716,7 @@ async function boot(){
   let o=true;try{o=localStorage.getItem('tourHelp')!=='0'}catch(_){}if(innerWidth<=760||innerHeight<700)o=false;set(o);T.addEventListener('click',()=>set(H.classList.contains('shut')));
   new ResizeObserver(fit).observe(H);addEventListener('resize',fit);}
  const nav=$('#rooms');VIEWS.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v[0];b.addEventListener('click',()=>view(i));nav.append(b);});
- seg('#mode',v=>setMode(v));seg('#tod',v=>setTime(v==='night'));seg('#q',setQuality);
+ seg('#mode',v=>setMode(v));seg('#tod',v=>setTime(v==='night'));seg('#q',setQuality);seg('#lt',setLights);
  {const h=location.hash.slice(1),k=VIEWS.findIndex(v=>slug(v[0])===h);view(k>=0?k:0,true);}camera.rotation.set(pitch,yaw,0);
  addEventListener('hashchange',()=>{const k=VIEWS.findIndex(v=>slug(v[0])===location.hash.slice(1));if(k>=0&&VIEWS[k]&&slug(VIEWS[k][0])!==lastHash)view(k);});
  renderer.compile(scene,camera);setTime(false);
