@@ -295,7 +295,7 @@ function makeMats(T){
   blindA:std({map:T.blindA,roughness:1,emissive:0xffffff,emissiveMap:T.blindA,emissiveIntensity:.14,side:THREE.DoubleSide}),
   blindB:std({map:T.blindB,roughness:1,emissive:0xffffff,emissiveMap:T.blindB,emissiveIntensity:.12,side:THREE.DoubleSide}),
   led:std({color:0x000000,emissive:0xffd6a3,emissiveIntensity:4}),
-  ledW:std({color:0x000000,emissive:0xffd29a,emissiveIntensity:3.2}),
+  ledW:std({color:0x000000,emissive:0xffe4c4,emissiveIntensity:3.2}),
   dl:std({color:0x000000,emissive:0xeef4ff,emissiveIntensity:2.5}),
   shade:std({color:0xf3e6d0,roughness:1,emissive:0xffcf96,emissiveIntensity:.9}),
   acr:std({color:0xfff2de,roughness:.6,emissive:0xffd9a8,emissiveIntensity:1.1}),
@@ -384,7 +384,7 @@ function buildShell(){
 }
 
 /* ---------- cove ceilings, downlights and lights ---------- */
-const lights=[],SPOT_C=0xeef4ff,STRIP_C=0xffd29a;let lightMode='both';
+const lights=[],SPOT_C=0xeef4ff,STRIP_C=0xffe4c4;let lightMode='both';
 function coveRoom(r,w=mpx(.33)){B(r[0],r[1],r[2],r[1]+w,H-.14,H,M.ceil,{ceil:1});B(r[0],r[3]-w,r[2],r[3],H-.14,H,M.ceil,{ceil:1});B(r[0],r[1]+w,r[0]+w,r[3]-w,H-.14,H,M.ceil,{ceil:1});B(r[2]-w,r[1]+w,r[2],r[3]-w,H-.14,H,M.ceil,{ceil:1});}
 function downlights(r,nx,nz,inset,y){for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=X(r[0])+inset+(X(r[2])-X(r[0])-2*inset)*(nx===1?.5:i/(nx-1)),z=Z(r[1])+inset+(Z(r[3])-Z(r[1])-2*inset)*(nz===1?.5:j/(nz-1));cyl(x,y-.004,z,.066,.066,.008,M.upvc,{ceil:1,ns:1},20);cyl(x,y-.01,z,.048,.048,.006,M.dl,{ceil:1,ns:1},20);}}
 function pl(pxx,pyy,I,dist,shadow,y=H-.4){if(shadow){const l=new THREE.SpotLight(SPOT_C,I*2.2,dist,1.32,.85,2);l.position.set(X(pxx),H-.2,Z(pyy));l.target.position.set(X(pxx),0,Z(pyy));l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.0006;l.shadow.normalBias=.03;l.shadow.camera.near=.1;l.shadow.camera.far=8;l.userData.base=I*2.2;l.userData.grp='spot';scene.add(l,l.target);lights.push(l);const f=new THREE.PointLight(SPOT_C,I*.35,4.2,2);f.position.set(X(pxx),1.2,Z(pyy));f.userData.base=I*.35;f.userData.grp='spot';f.userData.rasterOnly=true;scene.add(f);lights.push(f);return l;}const l=new THREE.PointLight(SPOT_C,I,dist,2);l.position.set(X(pxx),y,Z(pyy));if(shadow){l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.bias=-.004;l.shadow.normalBias=.03;l.shadow.camera.near=.1;l.shadow.camera.far=10;}l.userData.base=I;l.userData.grp='spot';scene.add(l);lights.push(l);return l;}
