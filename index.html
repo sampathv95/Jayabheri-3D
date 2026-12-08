@@ -184,8 +184,8 @@ T.fab=tex(256,256,(d,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=128
  await step('Plastering the walls…',74);
  T.plaster=tex(512,512,(d,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=247+(fbm(x/70,y/70,91,4)-.47)*9+(fbm(x/6,y/6,93,2)-.47)*5;px(d,(y*w+x)*4,v,v,v);}},null,[1.5,1.5]);
  await step('Carving the mandala relief…',76);
- T.mand=tex(1024,1024,null,(c,w,h)=>{c.fillStyle='rgb(184,149,122)';c.fillRect(0,0,w,h);c.translate(512,512);
-  const Lc='rgb(222,190,162)',Dc='rgb(146,112,88)';
+ T.mand=tex(1024,1024,null,(c,w,h)=>{c.fillStyle='rgb(214,208,198)';c.fillRect(0,0,w,h);c.translate(512,512);
+  const Lc='rgb(238,234,226)',Dc='rgb(172,166,156)';
   const ring=(r,wd,col)=>{c.beginPath();c.arc(0,0,r,0,7);c.lineWidth=wd;c.strokeStyle=col;c.stroke();};
   const petals=(n,r,a,b,col,off=0)=>{for(let k=0;k<n;k++){c.save();c.rotate(k*2*Math.PI/n+off);c.beginPath();c.ellipse(0,-r,a,b,0,0,7);c.fillStyle=col;c.fill();c.restore();}};
   ring(492,10,Lc);petals(56,432,15,46,Lc);petals(56,432,6,30,Dc);petals(56,476,6,10,Dc,Math.PI/56);ring(372,9,Lc);
@@ -195,6 +195,7 @@ T.fab=tex(256,256,(d,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=128
   c.setTransform(1,0,0,1,0,0);for(let i=0;i<9000;i++){c.fillStyle=`rgba(${i%2?255:60},${i%2?240:40},${i%2?220:30},.06)`;c.fillRect(hash(i,1,5)*w,hash(i,2,5)*h,2,2);}
  });
  T.mandN=normalFrom(T.mand,3.2);
+ T.lime=tex(512,512,(d,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=236+(fbm(x/55,y/55,121,5)-.47)*26+(fbm(x/9,y/9,125,2)-.47)*6;px(d,(y*w+x)*4,v,v,v);}},null,[1.6,1.6]);
  T.stack=tex(512,1024,(d,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const tx=(x/64)|0,ty=(y/256)|0,v=(hash(tx,ty,31)-.5)*16,c=(fbm(x/40,y/40,33,3)-.47)*10;let r=216+v+c,g=196+v*.9+c,b=170+v*.8+c;const ex=x%64,ey=y%256;if(ex<2||ey<2){r=236;g=228;b=216;}else if(ex<5||ey<5){r+=6;g+=6;b+=6;}px(d,(y*w+x)*4,r,g,b);}},null,[.6,1.2]);
  T.fabN=normalFrom(T.fab,1.6,[.08,.08]);T.plN=normalFrom(T.plaster,.5,[1.5,1.5]);
  return T;
@@ -272,8 +273,8 @@ function makeMats(T){
   fridge:phy({color:0x19191a,metalness:.2,roughness:.42,clearcoat:.35}),
   cream:std({color:0xe2d9cd,roughness:.5}),
   beige:std({color:0xd8c4ad,roughness:.75,map:T.plaster}),
-  tan:std({color:0xb9967b,roughness:.85,map:T.plaster}),
-  tanD:std({color:0x8c6c55,roughness:.9}),
+  tan:std({color:0xe1dbd1,roughness:.82,map:T.lime}),
+  tanD:std({color:0xb3ac9f,roughness:.9}),
   mand:std({map:T.mand,normalMap:T.mandN,normalScale:new THREE.Vector2(1.4,1.4),roughness:.88}),
   stack:std({map:T.stack,roughness:.35}),
   hbrown:std({color:0x8e6c56,roughness:1,normalMap:T.fabN,normalScale:NS}),
@@ -437,8 +438,8 @@ function buildInterior(){
  B(1148,768,1248,770.5,.14,.38,M.bmet);B(1151,768.5,1245,771.2,.165,.355,M.smoke);
  /* Drawing: sofa-back feature wall with the mandala relief (E-703 p.4) */
  B(1064,1186,1510,1190,0,2.62,M.tan);B(1064,1185.3,1510,1186,1.04,1.056,M.tanD);B(1082,1185.3,1083.3,1186,0,2.62,M.tanD);
- {const x=X(1389),y=1.68,z=Z(1186);const g=new THREE.CylinderGeometry(.56,.56,.02,80);g.rotateX(-Math.PI/2);g.translate(x,y,z-.01);put(g,M.mand);
-  for(const rr of [.64,.69]){const t=new THREE.TorusGeometry(rr,.008,8,120);t.translate(x,y,z-.004);put(t,M.tan);}}
+ {const x=X(1389),y=1.68,z=Z(1186);const g=new THREE.CylinderGeometry(.52,.52,.02,80);g.rotateX(-Math.PI/2);g.translate(x,y,z-.01);put(g,M.mand);
+  for(const rr of [.57,.62]){const t=new THREE.TorusGeometry(rr,.008,8,120);t.translate(x,y,z-.004);put(t,M.tan);}}
  /* Drawing: L-sectional with chaise, cushions, round black coffee table (E-703 p.4–5) */
  {const m=M.sofa;
  B(1096,1076,1472,1184,0,.07,M.bmet);B(1384,936,1472,1076,0,.07,M.bmet);
@@ -508,10 +509,11 @@ function buildInterior(){
  B(1255,1478,1345,1540,.83,.906,M.black);B(1257,1480,1343,1538,.835,.836,M.bmet);cyl(X(1300),1.06,Z(1540),.012,.012,.3,M.black,{},10);B(1297,1517,1303,1540,1.19,1.21,M.black);
  /* black-framed smoked-glass upper beside the utility door (E-703 p.1) */
  B(1185,1492,1252,1547,1.45,2.12,M.glow);for(const [a,b] of [[1185,1189],[1248,1252]])B(a,1489,b,1492,1.45,2.12,M.bmet);B(1185,1489,1252,1492,1.45,1.49,M.bmet);B(1185,1489,1252,1492,2.08,2.12,M.bmet);B(1189,1489.6,1248,1490.4,1.49,2.08,M.smoke);B(1189,1490.6,1248,1491.4,1.775,1.79,M.bmet);
- /* tall unit with a counter niche, and a free-standing black side-by-side fridge on the kitchen's west wall (E-703 p.1–2, top view) */
- B(1000,1489,1078,1547,.1,.9,K,{col:1});B(1000,1489,1074,1547,0,.1,M.black);B(1000,1489,1080,1547,.9,.93,M.gran);B(1000,1489,1003,1547,.93,1.45,M.cal);B(1000,1489,1078,1492,.93,1.45,K);
- B(1000,1489,1078,1547,1.45,2.66,K);B(1078,1517.5,1079,1518.5,.1,.9,M.groove);B(1078,1517.5,1079,1518.5,1.45,2.05,M.groove);B(1078,1489,1079,1547,2.05,2.054,M.groove);
- B(1004,1374,1096,1486,.02,1.78,M.fridge,{col:1,r:.012});B(1096,1429.3,1097,1430.7,.03,1.77,M.black);B(1096,1418,1103,1423,.62,1.42,M.bmet,{r:.006});B(1096,1437,1103,1442,.62,1.42,M.bmet,{r:.006});B(1096,1447,1096.6,1463,1.14,1.26,M.screen);B(1008,1378,1092,1482,0,.02,M.black);
+ /* tall unit with a counter niche on the west wall; black side-by-side fridge against the kitchen's north side wall, doors facing in (E-703 p.1–3) */
+ B(1000,1490,1078,1547,.1,2.66,K,{col:1});B(1000,1395,1074,1547,0,.1,M.black);
+ B(1000,1395,1078,1490,.1,.9,K,{col:1});B(1000,1395,1080,1490,.9,.93,M.gran);B(1000,1395,1003,1490,.93,1.45,M.cal);B(1000,1395,1078,1398,.93,1.45,K);B(1000,1395,1072,1490,1.45,2.66,K);
+ B(1078,1489.5,1079,1490.5,.1,2.66,M.groove);B(1078,1442,1079,1443,.1,.9,M.groove);B(1072,1442,1073,1443,1.45,2.05,M.groove);B(1072,1395,1073,1490,2.05,2.054,M.groove);B(1078,1490,1079,1547,2.05,2.054,M.groove);
+ B(1112,1217,1226,1302,.02,1.78,M.fridge,{col:1,r:.012});B(1168.3,1302,1169.7,1303,.03,1.77,M.black);B(1160,1302,1165,1309,.62,1.42,M.bmet,{r:.006});B(1173,1302,1178,1309,.62,1.42,M.bmet,{r:.006});B(1186,1302,1202,1302.6,1.14,1.26,M.screen);B(1116,1219,1222,1300,0,.02,M.black);
  /* Utility */
  B(1000,1560,1510,1703,0,.004,M.tf);B(1450,1618,1508,1700,0,.85,M.wm,{col:1});cyl(X(1449),.48,Z(1659),.16,.16,.02,M.smoke,{rz:Math.PI/2});B(1300,1640,1440,1703,.1,.86,M.lt,{col:1});B(1298,1636,1442,1703,.86,.9,M.gran);
  /* Children's bedroom (E-703 p.12): 5-door wardrobe with lofts, floating study ledge under the window */
@@ -563,7 +565,7 @@ function finalize(){for(const b of buckets.values()){const g=mergeGeometries(b.g
 
 /* ---------- rooms, views ---------- */
 const ROOMS=[["Children's bedroom",'3660 × 3710 mm',[152,218,625,693],'Children'],["Toilet · Children's",'1530 × 3190 mm',[635,218,832,630],'T'],['Wash area','',[635,640,832,718],''],['Toilet · Guest','1530 × 2490 mm',[858,218,1060,537],'T'],['Guest bedroom','3450 × 3710 mm',[1070,218,1510,693],'Guest'],['Guest bedroom','3450 × 3710 mm',[858,547,1070,693],''],['Sit-out','1730 × 3660 mm',[50,718,297,1190],'Sit'],['Dining','5190 × 3660 mm',[322,718,990,1190],'Dining'],['Drawing','3960 × 3660 mm',[990,718,1510,1190],'Drawing'],['Passage','',[755,1215,1000,1360],''],['Kitchen','3960 × 2575 mm',[1000,1215,1510,1547],'Kitchen'],['Utility','1170 mm wide',[1000,1560,1510,1703],'Utility'],['Master bedroom','4580 × 3795 mm',[152,1215,745,1703],'M. Bed'],['Toilet · Master','1830 × 2550 mm',[755,1370,990,1703],'T']];
-const VIEWS=[['Entrance',1452,790,900,1000],['Drawing · TV wall',1160,1040,1220,718],['Drawing · sofa wall',1262,790,1262,1190],['Pooja',690,1090,1020,1128],['Dining · crockery',900,985,590,1165],['Wash area',735,965,735,640],['Sit-out',250,1060,110,730],['Kitchen · hob & sink',1215,1250,1255,1547],['Kitchen · fridge',1405,1445,1000,1415],['Master bedroom',470,1295,470,1703],['Master · wardrobe',640,1330,152,1470],["Children's bedroom",520,660,400,218],['Guest bedroom',1170,280,1420,693],['Utility',1080,1630,1510,1660]];
+const VIEWS=[['Entrance',1452,790,900,1000],['Drawing · TV wall',1160,1040,1220,718],['Drawing · sofa wall',1262,790,1262,1190],['Pooja',690,1090,1020,1128],['Dining · crockery',900,985,590,1165],['Wash area',735,965,735,640],['Sit-out',250,1060,110,730],['Kitchen · hob & sink',1215,1250,1255,1547],['Kitchen · fridge',1330,1470,1150,1240],['Master bedroom',470,1295,470,1703],['Master · wardrobe',640,1330,152,1470],["Children's bedroom",520,660,400,218],['Guest bedroom',1170,280,1420,693],['Utility',1080,1630,1510,1660]];
 const roomAt=(x,z)=>{const p=x/S+OX,q=z/S+OY;return ROOMS.find(r=>p>=r[2][0]&&p<=r[2][2]&&q>=r[2][1]&&q<=r[2][3]);};
 
 /* ---------- camera & render ---------- */
